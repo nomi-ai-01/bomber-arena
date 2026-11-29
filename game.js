@@ -2,7 +2,7 @@
 const W=13,H=11,T=48,CW=W*T,CH=H*T;
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
 const COLS=['#3da5ff','#ff5d73','#44d17a','#ffc83d'];
-const SP=[[1,1],[W-2,1],[1,H-2],[W-2,H-2]];
+const SP0=[[1,1],[W-2,1],[1,H-2],[W-2,H-2]];let SP=SP0,thI=0;
 const STAGES=[{n:'Warm-up',bots:1,spd:2.8,dens:.6,shr:55,th:0},{n:'Brick yard',bots:2,spd:3.2,dens:.72,shr:45,th:0},{n:'Triple threat',bots:3,spd:3.4,dens:.74,shr:40,th:1},{n:'Fast bots',bots:3,spd:4,dens:.78,shr:32,th:1},{n:'Ice rush',bots:3,spd:4.2,dens:.7,shr:30,th:2},{n:'Dense maze',bots:3,spd:4.4,dens:.86,shr:28,th:2},{n:'Speed storm',bots:3,spd:4.8,dens:.78,shr:24,th:3},{n:'Elite arena',bots:3,spd:5,dens:.8,shr:20,th:3},{n:'Frost maze',bots:3,spd:5,dens:.84,shr:22,th:2},{n:'Jungle hunt',bots:3,spd:5.1,dens:.76,shr:20,th:1},{n:'Lava storm',bots:3,spd:5.3,dens:.8,shr:18,th:3},{n:'Boss: Champion',boss:1,bots:3,spd:5.6,dens:.82,shr:16,th:3}];
 const TH=[['#4a7c3a','#437234','#8a8f9c','#b5bac6','#c4673a'],['#d9b36a','#cfa65c','#a0693a','#c98d55','#b5532f'],['#b9dcee','#a8d0e6','#5f8fb0','#9fd0ee','#8fb4c8'],['#3a1f1f','#331a1a','#6b2c2c','#a04545','#d2512f'],['#5c5c6e','#52525f','#2f2f3a','#4a4a5c','#8a6b4a'],['#f6c3dc','#f2b5d2','#d86aa5','#ee9ac8','#6fb8e8'],['#141a33','#10152b','#2d3a73','#4a5fb5','#7a4fc4'],['#2f5a2c','#2a5127','#5b3d22','#8a5e36','#d29a2e']];
 const SKINS=['#3da5ff','#b46cff','#ff8fd1','#f2f4ff','#ffc83d','#44d17a','#ff5d73','#222a44'],PRICE=[0,0,0,0,80,120,160,250];
@@ -88,18 +88,40 @@ function spiral(){
  }
  return o;
 }
+const LAY=[
+ (x,y)=>x%2===0&&y%2===0,
+ (x,y)=>(x===4||x===8)&&(y===3||y===7),
+ (x,y)=>x%3===0&&y%3===0,
+ (x,y)=>y%2===0&&x%4!==2,
+ (x,y)=>x%2===0&&y%4!==2,
+ (x,y)=>(x%4===2||x%4===3)&&(y%4===2||y%4===3),
+ (x,y)=>{const d=Math.max(Math.abs(x-6),Math.abs(y-5));return d===2&&x!==6&&y!==5},
+ (x,y)=>Math.abs(x-6)+Math.abs(y-5)===4&&x!==6&&y!==5,
+ ()=>{const q=new Set();for(let i=0;i<22;i++){const x=1+Math.floor(rng()*(W-2)),y=1+Math.floor(rng()*(H-2));if(!SP.some(([a,b])=>Math.abs(a-x)+Math.abs(b-y)<3))q.add(y*W+x)}return(x,y)=>q.has(y*W+x)}
+];
+function pickLayout(){
+ const ok=f=>{let tot=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!f(x,y))tot++;
+  const seen=new Set([W+1]),q=[[1,1]];
+  for(let i=0;i<q.length;i++){const[x,y]=q[i];for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy,k=ny*W+nx;if(nx<1||ny<1||nx>W-2||ny>H-2||seen.has(k)||f(nx,ny))continue;seen.add(k);q.push([nx,ny])}}
+  return !f(1,1)&&seen.size===tot&&SP.every(([x,y])=>!f(x,y))};
+ for(let t=0;t<14;t++){const m=LAY[Math.floor(rng()*LAY.length)],f=m.length?m:m();if(ok(f))return f}
+ return LAY[0];
+}
 function init(){
  grid=[];items=[];bombs=[];flames=[];parts=[];txts=[];shake=0;
+ {const r=Math.floor(rng()*4);SP=SP0.map((_,i)=>SP0[(i+r)%4])}
+ thI=daily?lvl%8:Math.floor(rng()*8);
+ const PL=pickLayout(),DN=Math.min(.9,Math.max(.5,STAGES[lvl].dens+(rng()-.5)*.16));
  for(let y=0;y<H;y++){grid.push([]);items.push([]);
   for(let x=0;x<W;x++){
    const edge=x===0||y===0||x===W-1||y===H-1;
-   grid[y].push(edge||(x%2===0&&y%2===0)?1:(rng()<STAGES[lvl].dens?2:0));
+   grid[y].push(edge||PL(x,y)?1:(rng()<DN?2:0));
    items[y].push(null);
   }}
  SP.forEach(([sx,sy])=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
   const x=sx+dx,y=sy+dy;
   if(Math.abs(dx)+Math.abs(dy)<=1&&x>0&&y>0&&x<W-1&&y<H-1&&grid[y][x]===2)grid[y][x]=0;}});
- {const c=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(grid[y][x]===2&&Math.abs(x-1)+Math.abs(y-1)>5)c.push([x,y]);
+ {const c=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(grid[y][x]===2&&Math.abs(x-SP[0][0])+Math.abs(y-SP[0][1])>5)c.push([x,y]);
  const d=c.length?c[Math.floor(rng()*c.length)]:[W-2,5];if(!c.length)grid[5][W-2]=0;door={x:d[0],y:d[1],shown:!c.length}}
  ps=SP.slice(0,Math.min(4,STAGES[lvl].bots+1+(mode2?1:0))).map((s,i)=>({i,ai:i>0&&!(mode2&&i===1),cx:s[0],cy:s[1],mv:null,dir:2,alive:true,maxB:1,range:2,spd:i&&!(mode2&&i===1)?STAGES[lvl].spd*[.8,1,1.2][cfg.diff]:4.2,col:i?COLS[i]:SKINS[skin],carry:0,sh:0,inv:0}));
  shrinkList=spiral();shrinkIdx=0;shrinkT=0;time=0;endT=0;result='';lastK=-9;combo=0;
@@ -132,7 +154,7 @@ function explode(b){
   flames.push({x,y,t:.45,o:b.o});
   items[y][x]=null;spark(x,y,'#ffb43d',5,110);
   if(grid[y][x]===2){
-   grid[y][x]=0;spark(x,y,TH[lvl%8][4],8,120);if(x===door.x&&y===door.y&&!door.shown){door.shown=true;snd(660,.3,'triangle',.08,500);note(x,y,'EXIT FOUND!','#7dffb0')}
+   grid[y][x]=0;spark(x,y,TH[thI][4],8,120);if(x===door.x&&y===door.y&&!door.shown){door.shown=true;snd(660,.3,'triangle',.08,500);note(x,y,'EXIT FOUND!','#7dffb0')}
    if(!b.o.ai){score+=10;note(x,y,'+10','#ffd23d')}
    const r=rng();
    if(r<.42)items[y][x]=r<.11?'B':r<.22?'F':r<.31?'S':r<.37?'H':'K';
@@ -324,7 +346,7 @@ function drawP(p){
 }
 const IC={B:['#3d8bff','B'],F:['#ff5a3d','F'],S:['#2ecc71','S'],H:['#a45cff','H'],K:['#ffa31a','K']};
 function draw(){
- const th=TH[lvl%8];
+ const th=TH[thI];
  ctx.setTransform(cv.width/CW,0,0,cv.height/CH,0,0);
  ctx.clearRect(0,0,CW,CH);
  ctx.save();
@@ -546,6 +568,10 @@ function pollPad(){
  const bb=P(0);if(bb&&!gpBtn&&state==='play')bombReq=true;gpBtn=bb;
 }
 
+/* save backup */
+$('ex').onclick=async()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('bomber-'))o[k]=localStorage.getItem(k)}}catch(e){}
+ const t=btoa(unescape(encodeURIComponent(JSON.stringify(o))));try{await navigator.clipboard.writeText(t);$('ex').textContent='✅ Copied!'}catch(e){prompt('Copy this save code',t)}};
+$('im').onclick=()=>{const t=prompt('Paste save code');if(!t)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(t.trim()))));for(const k in o)if(k.startsWith('bomber-')&&typeof o[k]==='string')localStorage.setItem(k,o[k]);location.reload()}catch(e){alert('Invalid save code')}};
 /* settings panel */
 const LV=['Easy','Normal','Hard'];
 function cfgUi(){

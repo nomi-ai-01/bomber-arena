@@ -6,10 +6,10 @@ html{height:100%}
 body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #hud{display:flex;align-items:center;gap:clamp(6px,2.4vw,18px);padding:8px 12px;border-bottom:1px solid var(--line)}
 .s{display:flex;flex-direction:column;line-height:1.1;min-width:30px}
-.s small{font-size:11px;color:var(--muted)}
-.s b{font-size:clamp(15px,4.2vw,21px);font-variant-numeric:tabular-nums}
+.s small{font-size:clamp(11px,2.4vw,18px);color:var(--muted)}
+.s b{font-size:clamp(15px,4.2vw,34px);font-variant-numeric:tabular-nums}
 #hud .sp{flex:1}
-#hud button{width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--text);font-size:19px;cursor:pointer;touch-action:manipulation}
+#hud button{width:clamp(46px,9vw,84px);height:clamp(46px,9vw,84px);border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--text);font-size:clamp(19px,4vw,34px);cursor:pointer;touch-action:manipulation}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden}
 #c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:12px;box-shadow:0 6px 30px rgba(0,0,0,.35)}
 #ov{position:fixed;z-index:50;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,14,28,.62);padding:16px}
@@ -35,11 +35,11 @@ button:focus-visible{outline:3px solid #ffbf3d;outline-offset:2px}
 #touch{display:none;justify-content:space-between;align-items:center;padding:8px 18px 12px}
 @media (pointer:coarse){#touch{display:flex}}
 @media (pointer:coarse) and (orientation:landscape){#touch{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);padding:0 22px 10px;pointer-events:none}#touch>*{pointer-events:auto;opacity:.85}}
-#dp{--k:clamp(62px,19vw,82px);display:grid;grid-template-columns:repeat(3,var(--k));grid-template-rows:repeat(3,var(--k));grid-template-areas:". u ." "l . r" ". d ."}
-#dp button,#bm{border:2px solid var(--line);background:var(--panel);color:var(--text);font-size:30px;border-radius:18px;touch-action:none}
+#dp{--k:clamp(62px,min(21vw,26vh),210px);display:grid;grid-template-columns:repeat(3,var(--k));grid-template-rows:repeat(3,var(--k));grid-template-areas:". u ." "l . r" ". d ."}
+#dp button,#bm{border:2px solid var(--line);background:var(--panel);color:var(--text);font-size:clamp(30px,6vw,64px);border-radius:18px;touch-action:none}
 #dp button:active,#bm:active,#dp button.on,#bm.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #dp .u{grid-area:u}#dp .l{grid-area:l}#dp .r{grid-area:r}#dp .d{grid-area:d}
-#bm{width:clamp(92px,27vw,116px);height:clamp(92px,27vw,116px);border-radius:50%;font-size:46px}
+#bm{width:clamp(96px,min(30vw,40vh),320px);height:clamp(96px,min(30vw,40vh),320px);border-radius:50%;font-size:clamp(46px,min(13vw,16vh),130px)}
 #touch2{display:none}
 #dp2{--k:clamp(40px,11vw,50px);display:grid;grid-template-columns:repeat(3,var(--k));grid-template-rows:repeat(3,var(--k));grid-template-areas:". u ." "l . r" ". d ."}
 #dp2 button,#bm2{border:2px solid var(--line);background:var(--panel);color:var(--text);font-size:22px;border-radius:14px;touch-action:none}

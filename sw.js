@@ -1,4 +1,4 @@
-const C='bomber-v9',CORE=['./','index.html','style.css','game.js','manifest.json','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png'],EXTRA=['screenshot-narrow.png','screenshot-wide.png'];
+const C='bomber-v10',CORE=['./','index.html','style.css','game.js','manifest.json','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png'],EXTRA=['screenshot-narrow.png','screenshot-wide.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE).then(()=>Promise.all(EXTRA.map(u=>c.add(u).catch(()=>{}))))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 /* cache first (instant + works offline), refresh cache in background when online */
