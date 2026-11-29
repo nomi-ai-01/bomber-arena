@@ -469,25 +469,36 @@ const fsb=$('fs');if(!document.documentElement.requestFullscreen)fsb.hidden=true
 fsb.addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}});
 document.addEventListener('fullscreenchange',()=>setTimeout(resize,200));
 const isApp=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
-let dip=null;
+let dip=null,offReady=false;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
 addEventListener('appinstalled',()=>{$('ins').hidden=true});
 $('ins').addEventListener('click',async()=>{if(dip){dip.prompt();try{await dip.userChoice}catch(x){}dip=null}else alert('Install: Chrome menu (3 dots) > Install app / Add to Home screen. iPhone: Safari Share > Add to Home Screen.')});
 if(isApp)$('ins').hidden=true;
 /* 2 players (co-op) */
 $('p2').addEventListener('click',()=>{mode2=!mode2;$('p2').textContent='2 Players: '+(mode2?'On':'Off');document.body.classList.toggle('m2',mode2);init()});
-/* online leaderboard */
+/* online leaderboard (optional: game works fully offline; scores are queued and sent when internet returns) */
 const LB_URL='https://bomber-arena-default-rtdb.firebaseio.com';
+const getQ=()=>{try{return JSON.parse(localStorage.getItem('bomber-pending')||'[]')}catch(e){return[]}};
+const setQ=a=>{try{localStorage.setItem('bomber-pending',JSON.stringify(a.slice(-20)))}catch(e){}};
+async function flushQ(){
+ if(!LB_URL||!navigator.onLine)return;
+ const a=getQ();
+ while(a.length){
+  try{const r=await fetch(LB_URL+'/scores.json',{method:'POST',body:JSON.stringify(a[0])});if(!r.ok)break;a.shift();setQ(a)}catch(e){break}
+ }
+}
 async function onlineSubmit(){
  if(!LB_URL||score<=0||daily)return;
  let n='Player';
  try{n=localStorage.getItem('bomber-name')||'';if(!n){n=(prompt('Name for the leaderboard (max 12 letters)')||'Player').slice(0,12);localStorage.setItem('bomber-name',n)}}catch(e){n='Player'}
- try{await fetch(LB_URL+'/scores.json',{method:'POST',body:JSON.stringify({n,s:score})})}catch(e){}
+ setQ(getQ().concat([{n,s:score}]));
+ await flushQ();
 }
 async function onlineTop(){
- if(!LB_URL)return;
+ if(!LB_URL||!navigator.onLine)return;
  try{const r=await fetch(LB_URL+'/scores.json?orderBy="$key"&limitToLast=60');const o=await r.json();const a=Object.values(o||{}).sort((x,y)=>y.s-x.s);if(a.length)$('lb').textContent='World top: '+a.slice(0,5).map(x=>String(x.n).slice(0,12)+' '+x.s).join(', ')}catch(e){}
 }
+addEventListener('online',()=>{flushQ().then(onlineTop)});
 /* keyboard */
 const KEYS2={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3};
 const KEYS={ArrowUp:0,w:0,W:0,ArrowRight:1,d:1,D:1,ArrowDown:2,s:2,S:2,ArrowLeft:3,a:3,A:3};
@@ -557,7 +568,7 @@ try{
 }catch(e){console.log('settings error',e)}
 
 /* home, shop, help */
-function updHome(){$('hs').textContent='🪙 '+coins+'    🔥 Day streak: '+streak;$('hlb').textContent=lbText()}
+function updHome(){$('hs').textContent='🪙 '+coins+'    🔥 Day streak: '+streak+(offReady?'    ✅ Offline ready':'');$('hlb').textContent=lbText()}
 function goHome(){state='home';ov.hidden=true;$('pn').hidden=true;$('home').hidden=false;music(false);updHome()}
 function showPn(t){$('pt').textContent=t;$('home').hidden=true;$('pn').hidden=false}
 function openShop(){
@@ -591,7 +602,8 @@ function loop(now){
 init();buildStg();buildSkn();$('os').textContent=desc();$('lb').textContent=lbText();resize();goHome();
 requestAnimationFrame(loop);
 new ResizeObserver(resize).observe(stage);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offReady=true;if(state==='home')updHome()}).catch(()=>{});
+flushQ();
 onlineTop();
 const qs=location.search||'';if(/mode=daily/.test(qs))setTimeout(()=>$('dl').click(),300);else if(/mode=coop/.test(qs))setTimeout(()=>$('p2').click(),300);
 })();
