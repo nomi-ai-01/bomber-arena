@@ -346,6 +346,7 @@ function drawP(p){
 }
 const IC={B:['#3d8bff','B'],F:['#ff5a3d','F'],S:['#2ecc71','S'],H:['#a45cff','H'],K:['#ffa31a','K']};
 function draw(){
+ if(window.R3&&R3.on){R3.frame();return}
  const th=TH[thI];
  ctx.setTransform(cv.width/CW,0,0,cv.height/CH,0,0);
  ctx.clearRect(0,0,CW,CH);
@@ -626,6 +627,7 @@ function loop(now){
  requestAnimationFrame(loop);
 }
 init();buildStg();buildSkn();$('os').textContent=desc();$('lb').textContent=lbText();resize();goHome();
+window.G3={get grid(){return grid},get items(){return items},get bombs(){return bombs},get flames(){return flames},get ps(){return ps},get door(){return door},get thI(){return thI},get lvl(){return lvl},get an(){return an},get skin(){return skin},get shake(){return shake},TH,W,H,DIRS};
 requestAnimationFrame(loop);
 new ResizeObserver(resize).observe(stage);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offReady=true;if(state==='home')updHome()}).catch(()=>{});

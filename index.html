@@ -58,5 +58,7 @@ window.__err=function(m){var d=document.createElement('div');d.style.cssText='po
 window.addEventListener('error',function(e){var f=String(e.filename||''),m=String(e.message||'');if(!f||/javascriptbridge|webview/i.test(m))return;window.__err(m+' ('+f.split('/').pop()+':'+e.lineno+')')});
 </script>
 <script src="game.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="view3d.js"></script>
 </body>
 </html>
