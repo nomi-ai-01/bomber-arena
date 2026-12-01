@@ -1,0 +1,30 @@
+BOMBER ARENA — FIX & UI UPGRADE
+
+WHAT CHANGED
+1. Fixed the fatal JavaScript syntax error in game.js. The error was caused by a newline breaking the stack-trace split string near the main game loop.
+2. Refreshed the home screen with a premium dark arcade theme, stronger title hierarchy, campaign CTA, game feature chips, and a responsive two-column action layout.
+3. Updated menu labels to be clearer and more consistent: Daily Run, 2P Co-op, Heroes, Settings, Guide, Install App.
+4. Updated the service-worker cache key from bomber-v14 to bomber-v15 so browsers can fetch the repaired files instead of serving the broken cached JavaScript.
+5. Kept the existing game logic, stages, characters, shop, daily challenge, co-op, settings, 3D assets and controls intact.
+
+VALIDATION
+- node --check game.js: PASS
+- node --check sw.js: PASS
+- node --check view3d.js: PASS
+- Checked JavaScript element references against index.html IDs: no missing IDs.
+
+PUBLISH / UPDATE
+1. Extract this ZIP.
+2. Upload the CONTENTS of the bomber-arena-main folder to the root of your GitHub Pages repository (not the folder itself, unless your Pages setup expects a subfolder).
+3. Commit and push all changed files, including game.js, index.html, style.css and sw.js.
+4. Open the published game in Chrome and do a hard refresh (Ctrl+Shift+R on desktop).
+5. On Android Chrome, if an old version remains: open Site settings > Storage > Clear data for the site, then reload. This removes the old service-worker cache.
+
+LOCAL TEST
+From this folder run:
+  python -m http.server 8000
+Then visit:
+  http://localhost:8000
+
+NOTE
+The original screenshot showed the syntax error. The source-level syntax checks now pass. A full live-device test across different Android phones, browsers and network conditions is still recommended before calling the game fully production-ready.

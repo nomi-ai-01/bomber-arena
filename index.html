@@ -3,145 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Bomber Arena 3D - Arcade Bomb & Maze Game</title>
-<meta name="description" content="Bomber Arena 3D: 16 classic bomber stages, 4 boss fights, armored crates, remote bombs, 2-player co-op, and daily challenges.">
-<meta name="theme-color" content="#0b0f1d">
+<title>Bomber Arena 3D - Free Browser Bomb Game</title>
+<meta name="description" content="Bomber Arena 3D is a free 3D bomb and maze arcade game for mobile and PC. Beat 16 stages, boss battles, daily challenge, co-op, power-ups and a shrinking arena.">
+<meta name="theme-color" content="#0e1220">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Bomber Arena 3D">
+<meta property="og:description" content="Free 3D bomb arena game: 16 stages, boss fight, co-op, daily challenge, shields, bots and a shrinking arena.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="hud">
-  <div class="stat-pill"><small>SCORE</small><b id="sc">0</b></div>
-  <div class="stat-pill"><small>TIME</small><b id="tm">0:00</b></div>
-  <div class="stat-pill"><small>FOES</small><b id="bt">1</b></div>
-  <div class="stat-pill"><small>STAGE</small><b id="st">1 ❤3</b></div>
-  <div class="stat-pill"><small>GEAR</small><b id="pw">💣1 🔥2</b></div>
-  <div id="bossHud" class="stat-pill boss-pill" hidden><small id="bname">BOSS</small><b id="bhp">♥♥♥</b></div>
-  <div class="sp"></div>
-  <button id="detBtn" class="hud-btn det-btn" hidden aria-label="Detonate remote bombs" title="Detonate (E)">📡</button>
-  <button id="camBtn" class="hud-btn" aria-label="Toggle camera angle" title="Camera view">📷</button>
-  <button id="pz" class="hud-btn" aria-label="Pause" title="Pause (P)">❚❚</button>
-  <button id="mu" class="hud-btn" aria-label="Sound on or off" title="Mute">🔊</button>
-  <button id="fs" class="hud-btn" aria-label="Full screen" title="Fullscreen">⛶</button>
-</header>
-
+<div id="hud">
+<div class="s"><small>Score</small><b id="sc">0</b></div>
+<div class="s"><small>Time</small><b id="tm">0:00</b></div>
+<div class="s"><small>Bots</small><b id="bt">1</b></div>
+<div class="s"><small>Stage</small><b id="st">1❤3</b></div>
+<div class="s"><small>💣/🔥</small><b id="pw">1/2</b></div>
+<div id="bossHud" class="s" hidden><small>Boss</small><b id="bhp">♥♥♥</b></div>
+<div class="sp"></div>
+<button id="camBtn" aria-label="Toggle camera angle" title="Camera view">📷</button>
+<button id="pz" aria-label="Pause">❚❚</button>
+<button id="mu" aria-label="Sound on or off">🔊</button>
+<button id="fs" aria-label="Full screen">⛶</button>
+</div>
 <div id="touch2">
-  <div id="dp2">
-    <button class="u" data-d="0" aria-label="P2 Up">▲</button>
-    <button class="l" data-d="3" aria-label="P2 Left">◀</button>
-    <button class="r" data-d="1" aria-label="P2 Right">▶</button>
-    <button class="d" data-d="2" aria-label="P2 Down">▼</button>
-  </div>
-  <button id="bm2" aria-label="P2 bomb">💣</button>
+<div id="dp2"><button class="u" data-d="0" aria-label="P2 Up">▲</button><button class="l" data-d="3" aria-label="P2 Left">◀</button><button class="r" data-d="1" aria-label="P2 Right">▶</button><button class="d" data-d="2" aria-label="P2 Down">▼</button></div>
+<button id="bm2" aria-label="P2 bomb">💣</button>
 </div>
-
-<main id="stage">
-  <canvas id="c"></canvas>
-
-  <!-- STAGE SELECT / PAUSE / RESULT MODAL -->
-  <div id="ov" hidden>
-    <div class="card modal-card">
-      <div id="ovBadge" class="badge">STAGE SELECT</div>
-      <h1 id="ot">Bomber Arena</h1>
-      <p id="os" class="sub-copy"></p>
-      <div id="pk">
-        <div class="sec-hdr"><span>1. Choose Hero</span><span id="heroName" class="tag">Panda</span></div>
-        <div id="skn"></div>
-        <div class="sec-hdr"><span>2. Select Stage</span><span id="worldTag" class="tag">World 1</span></div>
-        <div id="stg"></div>
-      </div>
-      <div class="btn-stack">
-        <button id="go" class="btn-primary">▶ Start Stage</button>
-        <button id="sh" class="btn-sec" hidden>📤 Share Score</button>
-        <button id="mn" class="btn-sec">🏠 Main Menu</button>
-      </div>
-      <p class="tip" id="lb"></p>
-    </div>
-  </div>
-
-  <!-- MAIN MENU OVERLAY -->
-  <div id="home" class="ovl">
-    <div class="card home-card">
-      <div class="brand-lockup">
-        <img src="icon.svg" alt="Bomber Arena Logo" class="brand-icon">
-        <div class="brand-text">
-          <span class="brand-kicker">3D ARCADE EDITION</span>
-          <h1>BOMBER <span>ARENA</span></h1>
-        </div>
-      </div>
-
-      <div id="hs" class="wallet-bar"></div>
-
-      <div class="menu-grid">
-        <button id="hp" class="btn-primary hero-cta">
-          <span class="cta-title">▶ PLAY CAMPAIGN</span>
-          <span class="cta-sub">16 Stages • 4 Worlds • 4 Bosses</span>
-        </button>
-        <div class="menu-row">
-          <button id="dl" class="btn-card">
-            <span class="ic">📅</span>
-            <b>Daily Run</b>
-            <small>Seeded seed</small>
-          </button>
-          <button id="p2" class="btn-card">
-            <span class="ic">👥</span>
-            <b id="p2Txt">2P Co-op: Off</b>
-            <small>Local split pad</small>
-          </button>
-        </div>
-        <div class="menu-row three">
-          <button id="hsh" class="btn-sec mini">🛒 Heroes</button>
-          <button id="hst" class="btn-sec mini">⚙ Settings</button>
-          <button id="hhp" class="btn-sec mini">❓ Guide</button>
-        </div>
-        <button id="ins" class="btn-ghost">📲 Install App</button>
-      </div>
-
-      <p class="tip" id="hlb"></p>
-    </div>
-  </div>
-
-  <!-- SUB-PANELS (HEROES / SETTINGS / GUIDE) -->
-  <div id="pn" class="ovl" hidden>
-    <div class="card modal-card">
-      <h1 id="pt"></h1>
-      <div id="pb"></div>
-      <div id="cfp" hidden>
-        <label><span>🎵 Music Volume</span><input id="cm" type="range" min="0" max="1" step=".1"></label>
-        <label><span>🔊 Sound FX</span><input id="cs" type="range" min="0" max="1" step=".1"></label>
-        <label><span>🕹 Touch Pad Size</span><input id="cz" type="range" min=".8" max="1.5" step=".1"></label>
-        <div class="cfg-grid">
-          <button id="cv" class="btn-sec"></button>
-          <button id="cl" class="btn-sec"></button>
-          <button id="cd" class="btn-sec"></button>
-          <button id="ex" class="btn-sec">💾 Copy Save</button>
-          <button id="im" class="btn-sec">📥 Load Save</button>
-        </div>
-      </div>
-      <button id="pback" class="btn-primary">← Back to Menu</button>
-    </div>
-  </div>
-</main>
-
+<div id="stage">
+<canvas id="c"></canvas>
+<div id="ov" hidden><div class="card"><h1 id="ot">Bomber Arena</h1><p id="os"></p>
+<div id="pk"><p class="cl">Pick your character, then a stage</p><div id="skn"></div><div id="stg"></div></div>
+<button id="go">Play</button><button id="sh" class="sec" hidden>Share score</button><button id="mn" class="sec">🏠 Home</button>
+<p class="tip" id="lb"></p></div></div>
+<div id="home" class="ovl"><div class="card"><div class="logo" aria-hidden="true">💣</div><div class="edition">3D ARCADE EDITION</div><h1>Bomber <span>Arena</span></h1><p class="home-tagline">Blast through the maze. Outsmart every bot.</p><p id="hs"></p><div class="home-stats"><span>⚔️ 16 STAGES</span><span>👑 4 WORLDS</span><span>💥 4 BOSSES</span></div>
+<button id="hp">▶ &nbsp; PLAY CAMPAIGN</button><button id="dl" class="sec">📅 Daily Run</button><button id="p2" class="sec">👥 2P Co-op: Off</button>
+<button id="hsh" class="sec">🏆 Heroes</button><button id="hst" class="sec">⚙ Settings</button><button id="hhp" class="sec">❔ Guide</button>
+<button id="ins" class="sec">📲 Install App</button><p class="tip" id="hlb"></p></div></div>
+<div id="pn" class="ovl" hidden><div class="card"><h1 id="pt"></h1><div id="pb"></div>
+<div id="cfp" hidden>
+<label>Music <input id="cm" type="range" min="0" max="1" step=".1"></label>
+<label>Sound <input id="cs" type="range" min="0" max="1" step=".1"></label>
+<label>Controls size <input id="cz" type="range" min=".8" max="1.5" step=".1"></label>
+<button id="cv" class="sec"></button><button id="cl" class="sec"></button><button id="cd" class="sec"></button><button id="ex" class="sec">💾 Copy save code</button><button id="im" class="sec">📥 Load save code</button>
+</div><button id="pback">← Back</button></div></div>
+</div>
 <div id="touch">
-  <div id="dp">
-    <button class="u" data-d="0" aria-label="Up">▲</button>
-    <button class="l" data-d="3" aria-label="Left">◀</button>
-    <button class="r" data-d="1" aria-label="Right">▶</button>
-    <button class="d" data-d="2" aria-label="Down">▼</button>
-  </div>
-  <div class="act-pads">
-    <button id="detTouch" hidden aria-label="Detonate">📡</button>
-    <button id="bm" aria-label="Drop bomb">💣</button>
-  </div>
+<div id="dp"><button class="u" data-d="0" aria-label="Up">▲</button><button class="l" data-d="3" aria-label="Left">◀</button><button class="r" data-d="1" aria-label="Right">▶</button><button class="d" data-d="2" aria-label="Down">▼</button></div>
+<button id="bm" aria-label="Drop bomb">💣</button>
 </div>
-
 <script>
-window.__err=function(m){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:6px;z-index:999;background:rgba(195,24,42,.95);color:#fff;padding:8px 12px;border-radius:10px;font:12px/1.35 monospace;word-break:break-all;box-shadow:0 4px 16px rgba(0,0,0,.45)';d.textContent='Error: '+m;document.body.appendChild(d);setTimeout(function(){if(d&&d.parentNode)d.parentNode.removeChild(d)},6000)};
+window.__err=function(m){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:6px;z-index:999;background:rgba(180,15,25,.94);color:#fff;padding:8px 10px;border-radius:10px;font:12px/1.35 monospace;word-break:break-all;box-shadow:0 4px 16px rgba(0,0,0,.4)';d.textContent='Error: '+m;document.body.appendChild(d);setTimeout(function(){if(d&&d.parentNode)d.parentNode.removeChild(d)},6000)};
 window.addEventListener('error',function(e){var f=String(e.filename||''),m=String(e.message||'');if(!f||/javascriptbridge|webview|resizeobserver/i.test(m))return;window.__err(m+' ('+f.split('/').pop()+':'+(e.lineno||0)+')')});
 window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason?String(e.reason.message||e.reason):'Promise error';if(/javascriptbridge|webview/i.test(r))return;window.__err(r)});
 </script>
