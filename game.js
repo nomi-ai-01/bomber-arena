@@ -30,7 +30,7 @@ const TH=[['#4a7c3a','#437234','#8a8f9c','#b5bac6','#c4673a'],['#d9b36a','#cfa65
 /* ===== THEMES: [floor, floor2, pillar, edge, brick]. Naya theme = naya array upar add karein. ===== */
 /* ===== CHARACTERS: [3D model name (models/ folder), button color, price] =====
    Naya character add karne ke liye bas yahan ek line add karein. */
-const CHARS=[['Panda','#3da5ff',0],['Penguin','#b46cff',0],['Pig','#ff8fd1',0],['Chicken','#f2f4ff',0],['Mushroom','#ffc83d',80],['Yeti','#44d17a',120],['Deer','#ff5d73',160],['Crab','#222a44',250]];
+const CHARS=[['Panda','#3da5ff',0,'🐼'],['Penguin','#b46cff',0,'🐧'],['Pig','#ff8fd1',0,'🐷'],['Chicken','#f2f4ff',0,'🐔'],['Mushroom','#ffc83d',80,'🍄'],['Yeti','#44d17a',120,'❄️'],['Deer','#ff5d73',160,'🦌'],['Crab','#222a44',250,'🦀']];
 const SKINS=CHARS.map(c=>c[1]),PRICE=CHARS.map(c=>c[2]);
 const NS=STAGES.length;
 let mode2=false,lives=3,held2=[],bombReq2=false,combo=0,lastK=-9,lvl=0,unlocked=1,base=0,rng=Math.random,daily=false,skin=0,prevLvl=0;
@@ -453,7 +453,7 @@ function showOv(title,sub,btn,share){
 function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dayKey(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
 function lbText(){let a=[],d=0;try{a=JSON.parse(localStorage.getItem('bomber-lb')||'[]');d=+localStorage.getItem('bomber-d'+dayKey())||0}catch(e){}const t=a.length?'Top scores: '+a.map(x=>x.s).join(', ')+'.':'';return t+(d?(t?' ':'')+'Daily best today: '+d+'.':'')}
-function buildSkn(){const e=$('skn');e.innerHTML='';own.forEach(i=>{const s=SKINS[i],b=document.createElement('button');b.style.background=s;b.className=i===skin?'sel':'';b.setAttribute('aria-label','Character '+(i+1));b.onclick=()=>{skin=i;saveEco();init();buildSkn()};e.appendChild(b)})}
+function buildSkn(){const e=$('skn');e.innerHTML='';own.forEach(i=>{const s=SKINS[i],b=document.createElement('button');b.style.setProperty('--c',s);b.innerHTML='<span>'+CHARS[i][3]+'</span><small>'+CHARS[i][0]+'</small>';b.className='ch'+(i===skin?' sel':'');b.setAttribute('aria-label',CHARS[i][0]);b.onclick=()=>{skin=i;saveEco();init();buildSkn()};e.appendChild(b)})}
 
 /* music: bass + lead + hi-hat + kick */
 let mt=null,mstep=0;
@@ -627,7 +627,7 @@ function showPn(t){$('pt').textContent=t;$('home').hidden=true;$('pn').hidden=fa
 function openShop(){
  const b=$('pb');b.innerHTML='';$('cfp').hidden=true;
  SKINS.forEach((c,i)=>{const o=own.includes(i),el=document.createElement('button');el.className='sec sk'+(i===skin?' sel':'');
-  el.innerHTML='<i style="background:'+c+'"></i> '+(o?(i===skin?'Selected':'Use'):'Buy  🪙 '+PRICE[i]);
+  el.innerHTML='<i style="background:'+c+'">'+CHARS[i][3]+'</i> '+CHARS[i][0]+' · '+(o?(i===skin?'Selected':'Use'):'Buy  🪙 '+PRICE[i]);
   el.onclick=()=>{if(o)skin=i;else if(coins>=PRICE[i]){coins-=PRICE[i];own.push(i);skin=i}else{el.textContent='Not enough coins';return}saveEco();init();openShop()};
   b.appendChild(el)});
  showPn('Shop  🪙 '+coins);

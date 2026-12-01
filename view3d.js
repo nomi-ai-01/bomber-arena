@@ -4,7 +4,7 @@ import{clone}from'./lib/utils/SkeletonUtils.js';
 const cv=document.getElementById('c'),G=()=>window.G3;
 if(location.search.includes('2d'))throw 0;
 const ren=new THREE.WebGLRenderer({antialias:true}),el=ren.domElement;
-ren.setPixelRatio(Math.min(devicePixelRatio||1,2));el.style.cssText='position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:12px';cv.parentNode.appendChild(el);
+ren.setPixelRatio(Math.min(devicePixelRatio||1,2));el.style.cssText='position:absolute;pointer-events:none;border-radius:14px';cv.parentNode.appendChild(el);
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);
 sc.background=new THREE.Color('#0e1220');
 sc.add(new THREE.HemisphereLight(0xffffff,0x667788,1.7));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(4,10,6);sc.add(dl);
@@ -23,7 +23,7 @@ function mkP(p,g){
  const grp=new THREE.Group(),ph=new THREE.Mesh(new THREE.SphereGeometry(.35,12,10),M(p.col||'#fff'));ph.position.y=.4;grp.add(ph);sc.add(grp);
  const e={grp,ph,t:0,ang:0,acts:{},cur:null,mixer:null};
  const PM=(G()&&G().chars)||PM0,name=p.boss?'YellowDragon':!p.ai?PM[(p.i===0?g.skin:g.skin+3)%PM.length]:EN[(g.lvl*3+p.i)%EN.length];
- load(name).then(m=>{if(!m)return;const o=clone(m.scene);o.scale.setScalar(m.k*(p.boss?1.5:1));o.position.y=-m.min*m.k;
+ load(name).then(m=>{if(!m)return;const o=clone(m.scene);o.scale.setScalar(m.k*(p.boss?1.5:1.2));o.position.y=-m.min*m.k;
   o.traverse(c=>{c.frustumCulled=false;if(c.material&&!c.material.map){tl.load('models/'+name+'_Texture.png',t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;c.material=c.material.clone();c.material.map=t;c.material.needsUpdate=true})}});
   grp.remove(ph);grp.add(o);e.mixer=new THREE.AnimationMixer(o);m.anims.forEach(a=>e.acts[a.name]=e.mixer.clipAction(a))});
  return e}
@@ -33,7 +33,7 @@ function frame(){
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
  if(w!==cw||h!==ch){cw=w;ch=h;ren.setSize(w,h,false);el.style.width=w+'px';el.style.height=h+'px';cam.aspect=w/h;
   const t=Math.tan(cam.fov*Math.PI/360),d=Math.max(7.4/(t*cam.aspect),7.2/t*.8);cam.userData.d=d;cam.updateProjectionMatrix()}
- el.style.left=cv.offsetLeft+'px';el.style.top=cv.offsetTop+'px';cv.style.visibility='hidden';
+ {const a=cv.getBoundingClientRect(),b=cv.parentNode.getBoundingClientRect();el.style.left=(a.left-b.left)+'px';el.style.top=(a.top-b.top)+'px'}cv.style.visibility='hidden';
  const d=cam.userData.d||16,sh=g.shake>0?(Math.random()-.5)*g.shake*.02:0;cam.position.set(6+sh,d*.82,5+d*.57);cam.lookAt(6,0,5.2);
  const th=g.TH[g.thI];floor.material.color.set(th[0]);mPil.color.set(th[2]);mBrick.color.set(th[4]);
  if(g.grid!==lastGrid){cells.forEach(m=>sc.remove(m));cells.clear();lastGrid=g.grid}
