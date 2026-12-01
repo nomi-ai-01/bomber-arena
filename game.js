@@ -3,15 +3,41 @@ const W=13,H=11,T=48,CW=W*T,CH=H*T;
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
 const COLS=['#3da5ff','#ff5d73','#44d17a','#ffc83d'];
 const SP0=[[1,1],[W-2,1],[1,H-2],[W-2,H-2]];let SP=SP0,thI=0;
-const STAGES=[{n:'Warm-up',bots:1,spd:2.8,dens:.6,shr:55,th:0},{n:'Brick yard',bots:2,spd:3.2,dens:.72,shr:45,th:0},{n:'Triple threat',bots:3,spd:3.4,dens:.74,shr:40,th:1},{n:'Fast bots',bots:3,spd:4,dens:.78,shr:32,th:1},{n:'Ice rush',bots:3,spd:4.2,dens:.7,shr:30,th:2},{n:'Dense maze',bots:3,spd:4.4,dens:.86,shr:28,th:2},{n:'Speed storm',bots:3,spd:4.8,dens:.78,shr:24,th:3},{n:'Elite arena',bots:3,spd:5,dens:.8,shr:20,th:3},{n:'Frost maze',bots:3,spd:5,dens:.84,shr:22,th:2},{n:'Jungle hunt',bots:3,spd:5.1,dens:.76,shr:20,th:1},{n:'Lava storm',bots:3,spd:5.3,dens:.8,shr:18,th:3},{n:'Boss: Champion',boss:1,bots:3,spd:5.6,dens:.82,shr:16,th:3}];
-const TH=[['#4a7c3a','#437234','#8a8f9c','#b5bac6','#c4673a'],['#d9b36a','#cfa65c','#a0693a','#c98d55','#b5532f'],['#b9dcee','#a8d0e6','#5f8fb0','#9fd0ee','#8fb4c8'],['#3a1f1f','#331a1a','#6b2c2c','#a04545','#d2512f'],['#5c5c6e','#52525f','#2f2f3a','#4a4a5c','#8a6b4a'],['#f6c3dc','#f2b5d2','#d86aa5','#ee9ac8','#6fb8e8'],['#141a33','#10152b','#2d3a73','#4a5fb5','#7a4fc4'],['#2f5a2c','#2a5127','#5b3d22','#8a5e36','#d29a2e']];
-const SKINS=['#3da5ff','#b46cff','#ff8fd1','#f2f4ff','#ffc83d','#44d17a','#ff5d73','#222a44'],PRICE=[0,0,0,0,80,120,160,250];
+/* ===== STAGES: n=naam, bots, spd=bot speed, dens=bricks, shr=shrink seconds, th=THEMES index ===== */
+const STAGES=[
+{n:'Warm-up',bots:1,spd:2.8,dens:.6,shr:55,th:0},
+{n:'Brick yard',bots:2,spd:3.2,dens:.72,shr:45,th:1},
+{n:'Triple threat',bots:3,spd:3.4,dens:.74,shr:40,th:7},
+{n:'Fast bots',bots:3,spd:4,dens:.78,shr:32,th:5},
+{n:'Ice rush',bots:3,spd:4.2,dens:.7,shr:30,th:2},
+{n:'Dense maze',bots:3,spd:4.4,dens:.86,shr:28,th:4},
+{n:'Speed storm',bots:3,spd:4.8,dens:.78,shr:24,th:6},
+{n:'Elite arena',bots:3,spd:5,dens:.8,shr:20,th:3},
+{n:'Frost maze',bots:3,spd:5,dens:.84,shr:22,th:2},
+{n:'Jungle hunt',bots:3,spd:5.1,dens:.76,shr:20,th:7},
+{n:'Lava storm',bots:3,spd:5.3,dens:.8,shr:18,th:3},
+{n:'Ocean run',bots:3,spd:5.2,dens:.78,shr:20,th:8},
+{n:'Desert storm',bots:3,spd:5.3,dens:.8,shr:19,th:9},
+{n:'Toxic swamp',bots:3,spd:5.4,dens:.82,shr:18,th:10},
+{n:'Sunset siege',bots:3,spd:5.5,dens:.84,shr:17,th:11},
+{n:'Boss: Champion',boss:1,bots:3,spd:5.6,dens:.82,shr:16,th:3}
+];
+const TH=[['#4a7c3a','#437234','#8a8f9c','#b5bac6','#c4673a'],['#d9b36a','#cfa65c','#a0693a','#c98d55','#b5532f'],['#b9dcee','#a8d0e6','#5f8fb0','#9fd0ee','#8fb4c8'],['#3a1f1f','#331a1a','#6b2c2c','#a04545','#d2512f'],['#5c5c6e','#52525f','#2f2f3a','#4a4a5c','#8a6b4a'],['#f6c3dc','#f2b5d2','#d86aa5','#ee9ac8','#6fb8e8'],['#141a33','#10152b','#2d3a73','#4a5fb5','#7a4fc4'],['#2f5a2c','#2a5127','#5b3d22','#8a5e36','#d29a2e'],
+['#2a6f8f','#256582','#1d3f5a','#3c8fb5','#e0a458'],
+['#e6c27a','#dcb56a','#8c5a2b','#b27a43','#c0482b'],
+['#2d3b1f','#27341a','#4a5a2a','#7a9a3a','#b6e03d'],
+['#6a3a5c','#5f3353','#3a1f3a','#8a4a7a','#ff8a4a']];
+/* ===== THEMES: [floor, floor2, pillar, edge, brick]. Naya theme = naya array upar add karein. ===== */
+/* ===== CHARACTERS: [3D model name (models/ folder), button color, price] =====
+   Naya character add karne ke liye bas yahan ek line add karein. */
+const CHARS=[['Panda','#3da5ff',0],['Penguin','#b46cff',0],['Pig','#ff8fd1',0],['Chicken','#f2f4ff',0],['Mushroom','#ffc83d',80],['Yeti','#44d17a',120],['Deer','#ff5d73',160],['Crab','#222a44',250]];
+const SKINS=CHARS.map(c=>c[1]),PRICE=CHARS.map(c=>c[2]);
 const NS=STAGES.length;
 let mode2=false,lives=3,held2=[],bombReq2=false,combo=0,lastK=-9,lvl=0,unlocked=1,base=0,rng=Math.random,daily=false,skin=0,prevLvl=0;
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d'),stage=$('stage');
 let grid,items,bombs,flames,ps,parts=[],txts=[],shake=0,state='menu',time=0,an=0,score=0,best=0,endT=0,result='',shrinkList=[],shrinkIdx=0,shrinkT=0,held=[],muted=false,bombReq=false;
-try{best=+localStorage.getItem('bomber-best')||0;unlocked=Math.min(NS,Math.max(1,+localStorage.getItem('bomber-unlocked')||1));skin=Math.min(7,+localStorage.getItem('bomber-skin')||0)}catch(e){}
+try{best=+localStorage.getItem('bomber-best')||0;unlocked=Math.min(NS,Math.max(1,+localStorage.getItem('bomber-unlocked')||1));skin=Math.min(SKINS.length-1,+localStorage.getItem('bomber-skin')||0)}catch(e){}
 let coins=0,own=[0,1,2,3],streak=1;
 try{coins=+localStorage.getItem('bomber-coins')||0;own=JSON.parse(localStorage.getItem('bomber-own')||'[0,1,2,3]');if(!own.includes(skin))skin=0}catch(e){}
 const saveEco=()=>{try{localStorage.setItem('bomber-coins',String(coins));localStorage.setItem('bomber-own',JSON.stringify(own));localStorage.setItem('bomber-skin',String(skin))}catch(e){}};
@@ -110,7 +136,7 @@ function pickLayout(){
 function init(){
  grid=[];items=[];bombs=[];flames=[];parts=[];txts=[];shake=0;
  {const r=Math.floor(rng()*4);SP=SP0.map((_,i)=>SP0[(i+r)%4])}
- thI=daily?lvl%8:Math.floor(rng()*8);
+ thI=daily?lvl%TH.length:(STAGES[lvl].th||0)%TH.length;
  const PL=pickLayout(),DN=Math.min(.9,Math.max(.5,STAGES[lvl].dens+(rng()-.5)*.16));
  for(let y=0;y<H;y++){grid.push([]);items.push([]);
   for(let x=0;x<W;x++){
@@ -627,7 +653,7 @@ function loop(now){
  requestAnimationFrame(loop);
 }
 init();buildStg();buildSkn();$('os').textContent=desc();$('lb').textContent=lbText();resize();goHome();
-window.G3={get grid(){return grid},get items(){return items},get bombs(){return bombs},get flames(){return flames},get ps(){return ps},get door(){return door},get thI(){return thI},get lvl(){return lvl},get an(){return an},get skin(){return skin},get shake(){return shake},TH,W,H,DIRS};
+window.G3={get chars(){return CHARS.map(c=>c[0])},get grid(){return grid},get items(){return items},get bombs(){return bombs},get flames(){return flames},get ps(){return ps},get door(){return door},get thI(){return thI},get lvl(){return lvl},get an(){return an},get skin(){return skin},get shake(){return shake},TH,W,H,DIRS};
 requestAnimationFrame(loop);
 new ResizeObserver(resize).observe(stage);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offReady=true;if(state==='home')updHome()}).catch(()=>{});

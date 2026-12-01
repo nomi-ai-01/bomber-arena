@@ -1,0 +1,8 @@
+1) lib/ ki 4 files ab andar hain (three.js 3D chalane ke liye).
+2) index.html ko double-click se NA kholein. Folder mein terminal kholein: python -m http.server 8000
+   phir browser mein http://localhost:8000
+3) Naya character: models/ mein Naam.gltf + Naam_Texture.png rakhein, phir game.js ke CHARS mein ek line:
+   ['Naam','#ff00aa',100]   (model naam, button color, coins price)
+4) Naya theme: game.js ke TH mein ek array: [floor, floor2, pillar, edge, brick]
+5) Naya stage: game.js ke STAGES mein ek line, th = theme number (TH mein 0 se ginti).
+6) Har change ke baad browser mein Ctrl+Shift+R (service worker cache saaf karne ke liye).

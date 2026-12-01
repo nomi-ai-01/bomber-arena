@@ -4,7 +4,7 @@ import{clone}from'./lib/utils/SkeletonUtils.js';
 const cv=document.getElementById('c'),G=()=>window.G3;
 if(location.search.includes('2d'))throw 0;
 const ren=new THREE.WebGLRenderer({antialias:true}),el=ren.domElement;
-ren.setPixelRatio(Math.min(devicePixelRatio||1,2));el.style.cssText='position:absolute;pointer-events:none';cv.parentNode.appendChild(el);
+ren.setPixelRatio(Math.min(devicePixelRatio||1,2));el.style.cssText='position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:12px';cv.parentNode.appendChild(el);
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);
 sc.background=new THREE.Color('#0e1220');
 sc.add(new THREE.HemisphereLight(0xffffff,0x667788,1.7));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(4,10,6);sc.add(dl);
@@ -12,7 +12,7 @@ const box=new THREE.BoxGeometry(1,1,1),M=c=>new THREE.MeshStandardMaterial({colo
 const mEdge=M('#434d6e'),mPil=M('#888'),mBrick=M('#c4673a'),mShr=M('#8a4a5a');
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(13,11),M('#4a7c3a'));floor.rotation.x=-Math.PI/2;floor.position.set(6,0,5);sc.add(floor);
 const loader=new GLTFLoader(),tl=new THREE.TextureLoader(),cache={};
-const PM=['Panda','Penguin','Pig','Chicken','Mushroom','Yeti','Deer','Crab'],EN=['Demon','GreenDemon','Skull','Ghost','Alien','Cyclops','Bat','Bee','Cthulhu','Alien_Tall'];
+const PM0=['Panda','Penguin','Pig','Chicken','Mushroom','Yeti','Deer','Crab'],EN=['Demon','GreenDemon','Skull','Ghost','Alien','Cyclops','Bat','Bee','Cthulhu','Alien_Tall'];
 function load(n){return cache[n]||(cache[n]=new Promise(r=>loader.load('models/'+n+'.gltf',g=>{const b=new THREE.Box3().setFromObject(g.scene),s=b.getSize(new THREE.Vector3());r({n,scene:g.scene,anims:g.animations,k:.95/Math.max(s.x,s.y,s.z,.01),min:b.min.y})},undefined,()=>r(null))))}
 const cells=new Map(),bm=new Map(),fm=new Map(),im=new Map(),pm=new Map();let lastGrid=null,last=performance.now(),cw=0,ch=0;
 const IC={B:'#3d8bff',F:'#ff5a3d',S:'#2ecc71',H:'#a45cff',K:'#ffa31a'};
@@ -22,7 +22,7 @@ function sweep(map,keep){for(const[k,m]of map)if(!keep.has(k)){sc.remove(m.isGro
 function mkP(p,g){
  const grp=new THREE.Group(),ph=new THREE.Mesh(new THREE.SphereGeometry(.35,12,10),M(p.col||'#fff'));ph.position.y=.4;grp.add(ph);sc.add(grp);
  const e={grp,ph,t:0,ang:0,acts:{},cur:null,mixer:null};
- const name=p.boss?'YellowDragon':!p.ai?PM[(p.i===0?g.skin:g.skin+3)%PM.length]:EN[(g.lvl*3+p.i)%EN.length];
+ const PM=(G()&&G().chars)||PM0,name=p.boss?'YellowDragon':!p.ai?PM[(p.i===0?g.skin:g.skin+3)%PM.length]:EN[(g.lvl*3+p.i)%EN.length];
  load(name).then(m=>{if(!m)return;const o=clone(m.scene);o.scale.setScalar(m.k*(p.boss?1.5:1));o.position.y=-m.min*m.k;
   o.traverse(c=>{c.frustumCulled=false;if(c.material&&!c.material.map){tl.load('models/'+name+'_Texture.png',t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;c.material=c.material.clone();c.material.map=t;c.material.needsUpdate=true})}});
   grp.remove(ph);grp.add(o);e.mixer=new THREE.AnimationMixer(o);m.anims.forEach(a=>e.acts[a.name]=e.mixer.clipAction(a))});
