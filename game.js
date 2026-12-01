@@ -6,22 +6,22 @@ const SP0=[[1,1],[W-2,1],[1,H-2],[W-2,H-2]];
 let SP=SP0,thI=0;
 
 const STAGES=[
-{n:'Warm-up',bots:1,spd:2.8,dens:.6,shr:55,th:0},
-{n:'Brick yard',bots:2,spd:3.2,dens:.72,shr:45,th:1},
-{n:'Triple threat',bots:3,spd:3.4,dens:.74,shr:40,th:7},
-{n:'Fast bots',bots:3,spd:4,dens:.78,shr:32,th:5},
-{n:'Ice rush',bots:3,spd:4.2,dens:.7,shr:30,th:2},
-{n:'Dense maze',bots:3,spd:4.4,dens:.86,shr:28,th:4},
-{n:'Speed storm',bots:3,spd:4.8,dens:.78,shr:24,th:6},
-{n:'Elite arena',bots:3,spd:5,dens:.8,shr:20,th:3},
-{n:'Frost maze',bots:3,spd:5,dens:.84,shr:22,th:2},
-{n:'Jungle hunt',bots:3,spd:5.1,dens:.76,shr:20,th:7},
-{n:'Lava storm',bots:3,spd:5.3,dens:.8,shr:18,th:3},
-{n:'Ocean run',bots:3,spd:5.2,dens:.78,shr:20,th:8},
-{n:'Desert storm',bots:3,spd:5.3,dens:.8,shr:19,th:9},
-{n:'Toxic swamp',bots:3,spd:5.4,dens:.82,shr:18,th:10},
-{n:'Sunset siege',bots:3,spd:5.5,dens:.84,shr:17,th:11},
-{n:'Boss: Champion',boss:1,bots:3,spd:5.6,dens:.82,shr:16,th:3}
+{n:'Classic Crossfire',bots:1,spd:2.8,dens:.6,shr:55,th:0},
+{n:'Twin Tunnels',bots:2,spd:3.2,dens:.72,shr:45,th:1},
+{n:'Crossroads Maze',bots:3,spd:3.4,dens:.74,shr:40,th:7},
+{n:'Longway Corridors',bots:3,spd:4,dens:.78,shr:32,th:5},
+{n:'Frozen Ring',bots:3,spd:4.2,dens:.7,shr:30,th:2},
+{n:'Iron Fortress',bots:3,spd:4.4,dens:.86,shr:28,th:4},
+{n:'Diamond Run',bots:3,spd:4.8,dens:.78,shr:24,th:6},
+{n:'Zigzag Alley',bots:3,spd:5,dens:.8,shr:20,th:3},
+{n:'Icebound Lanes',bots:3,spd:5,dens:.84,shr:22,th:2},
+{n:'Jungle Grid',bots:3,spd:5.1,dens:.76,shr:20,th:7},
+{n:'Lava Ring',bots:3,spd:5.3,dens:.8,shr:18,th:3},
+{n:'Ocean Channels',bots:3,spd:5.2,dens:.78,shr:20,th:8},
+{n:'Desert Passage',bots:3,spd:5.3,dens:.8,shr:19,th:9},
+{n:'Toxic Labyrinth',bots:3,spd:5.4,dens:.82,shr:18,th:10},
+{n:'Sunset Siege',bots:3,spd:5.5,dens:.84,shr:17,th:11},
+{n:'Champion Colosseum',boss:1,bots:3,spd:5.6,dens:.82,shr:16,th:3}
 ];
 
 const TH=[
@@ -143,34 +143,52 @@ function spiral(){
  }
  return o;
 }
-const LAY=[
- (x,y)=>x%2===0&&y%2===0,
- (x,y)=>(x===4||x===8)&&(y===3||y===7),
- (x,y)=>x%3===0&&y%3===0,
- (x,y)=>y%2===0&&x%4!==2,
- (x,y)=>x%2===0&&y%4!==2,
- (x,y)=>(x%4===2||x%4===3)&&(y%4===2||y%4===3),
- (x,y)=>{const d=Math.max(Math.abs(x-6),Math.abs(y-5));return d===2&&x!==6&&y!==5},
- (x,y)=>Math.abs(x-6)+Math.abs(y-5)===4&&x!==6&&y!==5,
- ()=>{const q=new Set();for(let i=0;i<22;i++){const x=1+Math.floor(rng()*(W-2)),y=1+Math.floor(rng()*(H-2));if(!SP.some(([a,b])=>Math.abs(a-x)+Math.abs(b-y)<3))q.add(y*W+x)}return(x,y)=>q.has(y*W+x)}
-];
-function pickLayout(){
- const ok=f=>{let tot=0;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!f(x,y))tot++;
-  const seen=new Set([W+1]),q=[[1,1]];
-  for(let i=0;i<q.length;i++){const[x,y]=q[i];for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy,k=ny*W+nx;if(nx<1||ny<1||nx>W-2||ny>H-2||seen.has(k)||f(nx,ny))continue;seen.add(k);q.push([nx,ny])}}
-  return !f(1,1)&&seen.size===tot&&SP.every(([x,y])=>!f(x,y))};
- for(let t=0;t<14;t++){const m=LAY[Math.floor(rng()*LAY.length)],f=m.length?m:m();if(ok(f))return f}
- return LAY[0];
+/* Hand-authored Bomberman-style arena families.
+   Every stage keeps the classic indestructible pillar grid, while brick corridors
+   and central structures change deliberately from level to level. */
+function stageHardBlock(x,y){return x%2===0&&y%2===0}
+function stageBrick(x,y,stage){
+ const sx=Math.min(x,W-1-x), sy=Math.min(y,H-1-y);
+ const h=(x*17+y*31+stage*47+(x*y*7))%11;
+ let v=false;
+ switch(stage){
+  case 0: v=(x%2===1&&y%2===1)||((x+y)%4===1); break;                         // Classic
+  case 1: v=(sx===2||sx===4||sy===2||sy===3)&&h<8; break;                    // Twin lanes
+  case 2: v=((sx+sy)%3===1)||((sx===3||sx===5)&&sy===4); break;               // Cross maze
+  case 3: v=(sy===2||sy===4||sy===6)&&sx!==1&&h<9; break;                    // Long corridors
+  case 4: v=(Math.max(sx,sy)===2||Math.max(sx,sy)===4)&&h<8; break;           // Ring arena
+  case 5: v=(sx===2||sx===4||sx===5)&&(sy===1||sy===3||sy===4)&&h<9; break;  // Fortress
+  case 6: v=(sx+sy>=4&&sx+sy<=7&&h<8); break;                                // Diamond
+  case 7: v=(sx===2||sy===2||sx===5||sy===4)&&h<7; break;                    // Zig-zag
+  case 8: v=(sx===3&&sy!==1)||(sy===3&&sx!==1)||((sx+sy)%4===0&&h<6); break; // Ice lanes
+  case 9: v=(sx===2||sx===5||sy===2||sy===4)&&h<7; break;                    // Jungle grid
+  case 10:v=(Math.max(sx,sy)===3||Math.max(sx,sy)===5)&&h<9; break;           // Lava ring
+  case 11:v=(sx===2||sx===4)&&sy!==1&&h<8; break;                            // Ocean channels
+  case 12:v=(sy===2||sy===4||sy===6)&&sx!==1&&h<8; break;                    // Desert lanes
+  case 13:v=((sx*2+sy)%5<=1)&&h<8; break;                                   // Toxic maze
+  case 14:v=(sx===2||sx===5||sy===2||sy===5)&&h<9; break;                    // Final siege
+  default:v=(Math.max(sx,sy)===2||Math.max(sx,sy)===4)&&h<9;                 // Boss arena
+ }
+ // Preserve four spawn pockets and the first escape corridors.
+ const nearSpawn=SP0.some(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<=2);
+ if(nearSpawn)return false;
+ // Keep a continuous perimeter lane so every spawn can reach every quadrant.
+ if(x===1||x===W-2||y===1||y===H-2)return false;
+ // Keep the central cross open enough for readable routes and fair movement.
+ if((x===6&&y%2===1)||(y===5&&x%2===1))return false;
+ return v;
 }
+function pickLayout(){return stageHardBlock}
+
 function init(){
  grid=[];items=[];bombs=[];flames=[];parts=[];txts=[];shake=0;
  {const r=Math.floor(rng()*4);SP=SP0.map((_,i)=>SP0[(i+r)%4])}
  thI=daily?lvl%TH.length:(STAGES[lvl].th||0)%TH.length;
- const PL=pickLayout(),DN=Math.min(.9,Math.max(.5,STAGES[lvl].dens+(rng()-.5)*.16));
+ const PL=pickLayout();
  for(let y=0;y<H;y++){grid.push([]);items.push([]);
   for(let x=0;x<W;x++){
    const edge=x===0||y===0||x===W-1||y===H-1;
-   grid[y].push(edge||PL(x,y)?1:(rng()<DN?2:0));
+   grid[y].push(edge||PL(x,y)?1:(stageBrick(x,y,lvl)?2:0));
    items[y].push(null);
   }}
  SP.forEach(([sx,sy])=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){

@@ -66,36 +66,3 @@ body.lh #touch{transform-origin:bottom center}
 #pb button.sk{display:flex;align-items:center;gap:12px;justify-content:center}
 #pb button.sk i{width:24px;height:24px;border-radius:50%;border:2px solid #fff;display:inline-block;flex-shrink:0}
 #pb button.sk.sel{border-color:var(--accent);background:rgba(255,90,46,.14)}
-
-/* Bomber Arena — premium home screen refresh */
-:root{--bg:#090f20;--panel:#151d35;--text:#f4f6ff;--muted:#9ba8c8;--line:#2b385c;--accent:#ff542e}
-body{background:#090f20;color:var(--text);font-family:Inter,"Segoe UI",system-ui,sans-serif}
-.ovl{background:radial-gradient(ellipse at 50% 22%,rgba(56,79,151,.58),transparent 54%),linear-gradient(155deg,#1b2851 0%,#101a37 48%,#080d1c 100%)}
-#home.ovl{padding:18px;overflow-y:auto;overscroll-behavior:contain}
-#home .card{width:min(100%,430px);max-height:min(92dvh,760px);padding:22px 20px 18px;border:1px solid rgba(148,171,235,.24);border-radius:25px;background:linear-gradient(155deg,rgba(28,39,70,.98),rgba(15,22,43,.99));box-shadow:0 24px 80px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.07);display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center}
-#home .logo{grid-column:1/-1;width:76px;height:76px;margin:0 auto 1px;display:grid;place-items:center;border-radius:23px;font-size:43px;background:radial-gradient(circle at 35% 25%,#344b7d,#111a31 72%);border:1px solid rgba(154,180,245,.28);box-shadow:0 9px 26px rgba(0,0,0,.3),0 0 28px rgba(72,126,255,.14)}
-#home .edition{grid-column:1/-1;justify-self:center;margin-top:0;padding:4px 11px;border:1px solid rgba(255,202,76,.36);border-radius:99px;background:rgba(255,190,55,.09);color:#ffd66e;font-size:9px;font-weight:900;letter-spacing:2px}
-#home h1{grid-column:1/-1;margin:0;color:#f7f8ff;font-size:clamp(27px,7vw,36px);font-weight:950;letter-spacing:-1.4px;text-transform:uppercase;text-shadow:0 3px 16px rgba(0,0,0,.3)}
-#home h1 span{color:#ff9a45}
-#home .home-tagline{grid-column:1/-1;margin:-5px 0 0;color:#aab7d6;font-size:12px;letter-spacing:.15px}
-#home #hs{grid-column:1/-1;margin:0;padding:9px 8px;border-radius:12px;background:rgba(7,13,29,.46);border:1px solid rgba(137,160,219,.13);font-size:11px;color:#d6def6;font-weight:700}
-#home .home-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 2px}
-#home .home-stats span{padding:9px 3px;border-radius:10px;background:rgba(74,96,151,.17);border:1px solid rgba(137,160,219,.14);font-size:9px;font-weight:900;color:#c8d5f5;letter-spacing:.3px;white-space:nowrap}
-#home .card button{margin:0;min-height:44px;padding:10px 7px;border-radius:12px;border:1px solid rgba(140,164,224,.2);background:rgba(43,58,98,.62);color:#e8edff;font-size:13px;font-weight:800;box-shadow:inset 0 1px rgba(255,255,255,.045);transition:transform .15s,border-color .15s,filter .15s}
-#home .card button:active{transform:translateY(1px) scale(.985);filter:brightness(1.12)}
-#home #hp{grid-column:1/-1;min-height:54px;margin:2px 0 1px;border:1px solid #ff8050;background:linear-gradient(100deg,#ff6b35,#ef3e1c);color:#fff;font-size:16px;letter-spacing:.6px;box-shadow:0 8px 22px rgba(245,73,35,.26),inset 0 1px rgba(255,255,255,.25)}
-#home #dl,#home #p2{min-height:55px;background:linear-gradient(145deg,rgba(57,77,129,.68),rgba(34,48,85,.8))}
-#home #hsh,#home #hst,#home #hhp{font-size:12px}
-#home #ins{grid-column:1/-1;min-height:38px;margin-top:0;background:rgba(12,19,38,.38);border-color:rgba(137,160,219,.12);color:#9ba9ca;font-size:11px}
-#home .tip{grid-column:1/-1;margin:0;font-size:10px;color:#7f8eb2}
-#pn .card,#ov .card{background:linear-gradient(155deg,#1b2747,#111a31);border-color:#33446e;color:#f3f5ff}
-#pn .card h1,#ov .card h1{color:#f6f7ff}
-#pn .card button.sec,#ov .card button.sec{color:#e9edff;border-color:#3a4a70;background:rgba(43,58,98,.45)}
-#stg button,#skn button{border-color:#45577f}
-#hud{background:#0c1428;border-color:#263453;color:#f1f4ff}
-#hud .s small{color:#93a3c8}
-#hud button{background:#172342;border-color:#30436e;color:#f3f6ff}
-#touch{background:#0c1428}
-#touch button{background:#172342;border-color:#30436e;color:#f3f6ff}
-@media(max-height:650px){#home .card{padding:13px 16px;gap:6px}#home .logo{width:54px;height:54px;font-size:31px;border-radius:17px}#home h1{font-size:25px}#home .card button{min-height:38px}#home #hp{min-height:46px}}
-@media(min-width:700px){#home .card{padding:28px 26px}#home .logo{width:88px;height:88px;font-size:50px}}
