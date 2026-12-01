@@ -1,8 +1,8 @@
 {
  "id": "bomber-arena",
- "name": "Bomber Arena",
- "short_name": "Bomber",
- "description": "Bomb and maze arcade game: 12 stages, boss fight, co-op and online leaderboard.",
+ "name": "Bomber Arena 3D",
+ "short_name": "Bomber 3D",
+ "description": "3D bomb and maze arcade game: 16 stages, boss fight, co-op, daily challenge and online leaderboard.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
