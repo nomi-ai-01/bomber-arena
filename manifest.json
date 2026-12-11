@@ -2,13 +2,13 @@
  "id": "bomber-arena",
  "name": "Bomber Arena 3D",
  "short_name": "Bomber 3D",
- "description": "3D bomb and maze arcade game: 16 stages, boss fight, co-op, daily challenge and online leaderboard.",
+ "description": "Bomberman-style 3D arcade game: 28 stages in 7 worlds, bosses, 24 heroes, co-op, daily challenge and online ranks.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#0e1220",
- "theme_color": "#0e1220",
+ "background_color": "#0b1020",
+ "theme_color": "#0b1020",
  "lang": "en",
  "categories": [
   "games"
@@ -39,8 +39,8 @@
   }
  ],
  "display_override": [
-  "fullscreen",
-  "standalone"
+  "standalone",
+  "fullscreen"
  ],
  "dir": "ltr",
  "prefer_related_applications": false,
@@ -54,26 +54,24 @@
  },
  "shortcuts": [
   {
-   "name": "Daily challenge",
+   "name": "Daily Challenge",
    "short_name": "Daily",
    "url": "./?mode=daily",
    "icons": [
     {
      "src": "icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
+     "sizes": "192x192"
     }
    ]
   },
   {
-   "name": "2 Players",
+   "name": "Co-op 2P",
    "short_name": "Co-op",
    "url": "./?mode=coop",
    "icons": [
     {
      "src": "icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
+     "sizes": "192x192"
     }
    ]
   }
